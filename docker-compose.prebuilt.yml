@@ -1,0 +1,38 @@
+# Установка из готового архива образа (без сборки):
+#   docker load -i wg-proxy-1.0.0-image.tar.gz
+#   cp .env.example .env   # укажите WG_CONFIG или смонтируйте wg0.conf
+#   docker compose -f docker-compose.prebuilt.yml up -d
+services:
+  wg-proxy:
+    container_name: wg-proxy
+    image: wg-proxy:1.0.0
+    environment:
+      # WG_CONFIG: |
+      #   [Interface]
+      #   PrivateKey = ...
+      #   Address = 10.0.0.2/32
+      #   ...
+    ports:
+      - "1080:1080"
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=1
+      - net.ipv6.conf.default.disable_ipv6=1
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    mem_limit: 256m
+    memswap_limit: 256m
+    oom_kill_disable: false
+    oom_score_adj: 500
+    restart: unless-stopped
+    networks:
+      - proxy-net
+
+networks:
+  proxy-net:
+    name: proxy-net
+    driver: bridge
