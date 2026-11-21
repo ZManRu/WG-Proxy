@@ -24,8 +24,9 @@ MTU=${MTU:-1280}
 ENDPOINT=$(grep -E '^[[:space:]]*Endpoint[[:space:]]*=' /etc/wireguard/wg0.conf | head -n1 | sed -E 's/.*Endpoint[[:space:]]*=[[:space:]]*//; s/[[:space:]]//g')
 EP_HOST=${ENDPOINT%%:*}
 
-# Конфиг для `wg setconf` — без wg-quick-полей Address/DNS/MTU
-grep -v -E '^[[:space:]]*(Address|DNS|MTU)[[:space:]]*=' /etc/wireguard/wg0.conf > /etc/wireguard/wg0.wgconf
+# Конфиг для `wg setconf` — без wg-quick-полей (Address/DNS/MTU и т.п.),
+# иначе wg setconf падает с "Line unrecognized" (а set -e гасит контейнер)
+grep -v -E '^[[:space:]]*(Address|DNS|MTU|SaveConfig|Table|PreUp|PostUp|PreDown|PostDown)[[:space:]]*=' /etc/wireguard/wg0.conf > /etc/wireguard/wg0.wgconf
 
 # Поднимаем userspace WireGuard туннель (без ядерного модуля WireGuard)
 wireguard-go -f wg0 &

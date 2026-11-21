@@ -3,8 +3,15 @@ services:
     container_name: wg-proxy
     build: .
     environment:
-      # Конфигурация клиента WireGuard в формате .conf (блочный скаляр |).
-      # Пример:
+      # Конфигурация клиента WireGuard в формате .conf.
+      # Удобнее всего положить её в .env рядом с compose — docker compose
+      # подставит её сюда автоматически (многострочные значения в .env
+      # требуют Docker Compose >= 2.24):
+      #   WG_CONFIG="[Interface]
+      #   PrivateKey = <ваш приватный ключ>
+      #   ..."
+      WG_CONFIG: ${WG_CONFIG:-}
+      # Альтернатива — блочный скаляр | прямо здесь:
       # WG_CONFIG: |
       #   [Interface]
       #   PrivateKey = <ваш приватный ключ>
@@ -17,7 +24,8 @@ services:
       #   AllowedIPs = 0.0.0.0/0
       #   PersistentKeepalive = 25
       #
-      # Альтернатива: смонтируйте свой файл (строка volumes ниже):
+      # Или смонтируйте готовый файл:
+      # volumes:
       #   - ./wg0.conf:/etc/wireguard/wg0.conf:ro
     ports:
       - "1080:1080"
@@ -28,7 +36,8 @@ services:
     sysctls:
       - net.ipv6.conf.all.disable_ipv6=1
       - net.ipv6.conf.default.disable_ipv6=1
-    # Фикс fake-IP: публичный DNS, запросы идут через wg0 (default route), утечек нет.
+    # Фикс fake-IP: публичный DNS; запросы идут через wg0 (default route),
+    # пока туннель поднят, — провайдерский DNS и fake-IP не используются.
     dns:
       - 1.1.1.1
       - 8.8.8.8

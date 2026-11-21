@@ -1,5 +1,7 @@
 FROM golang:1.25-alpine AS build
-RUN apk add --no-cache git make gcc musl-dev libmnl-dev
+# linux-headers нужен для сборки wireguard-tools (UAPI-заголовки ядра)
+RUN apk add --no-cache git make gcc musl-dev libmnl-dev linux-headers
+RUN mkdir -p /out
 # userspace WireGuard (работает через /dev/net/tun, ядерный модуль не требуется)
 RUN git clone --depth 1 https://github.com/wireguard/wireguard-go /wg-go && \
     cd /wg-go && CGO_ENABLED=0 make && cp wireguard-go /out/

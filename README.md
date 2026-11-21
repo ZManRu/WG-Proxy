@@ -48,7 +48,9 @@ environment:
 2. смонтируйте готовый файл: `- ./wg0.conf:/etc/wireguard/wg0.conf:ro` — точка монтирования
    обрабатывается автоматически, `WG_CONFIG` при этом не нужен.
 
-Поля `Address`, `DNS` и `MTU` применяются через `ip`; остальное — через `wg setconf`.
+Поля `Address` и `MTU` применяются через `ip`; остальное — через `wg setconf`.
+Поле `DNS` из конфига игнорируется — DNS задаётся секцией `dns:` в compose
+(фикс fake-IP, см. «Troubleshooting»).
 
 ## Развёртывание
 

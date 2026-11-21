@@ -7,11 +7,15 @@ services:
     container_name: wg-proxy
     image: wg-proxy:1.0.0
     environment:
+      # WG_CONFIG берётся из .env (compose подставит автоматически,
+      # нужен Docker Compose >= 2.24 для многострочных значений) или
+      # задайте её напрямую блочным скаляром |:
       # WG_CONFIG: |
       #   [Interface]
       #   PrivateKey = ...
       #   Address = 10.0.0.2/32
       #   ...
+      WG_CONFIG: ${WG_CONFIG:-}
     ports:
       - "1080:1080"
     cap_add:
