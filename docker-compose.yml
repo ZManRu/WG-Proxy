@@ -27,6 +27,8 @@ services:
       # Или смонтируйте готовый файл:
       # volumes:
       #   - ./wg0.conf:/etc/wireguard/wg0.conf:ro
+    volumes:
+      - ./wg0.conf:/etc/wireguard/wg0.conf:ro
     ports:
       - "1080:1080"
     cap_add:

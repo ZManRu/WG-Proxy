@@ -26,26 +26,33 @@ curl --socks5-hostname 127.0.0.1:1080 ipinfo.io/country
 
 ## Конфигурация
 
-Задайте конфигурацию клиента одним из способов:
+Задайте конфигурацию клиента одним из способов: 
 
-1. Переменная `WG_CONFIG` (полный текст `.conf`, удобно через `environment` в docker-compose с блочным скаляром `|`):
+1. Приоритетная конфигурация через монтирования файла конфигурации. Файл конфигурации помещается в директорию, рядом с docker-compose.yml
 
-```yaml
-environment:
-  WG_CONFIG: |
-    [Interface]
-    PrivateKey = <ваш приватный ключ>
-    Address = 10.0.0.2/32
-    MTU = 1280
+   ```yml
+       volumes:
+         - ./wg0.conf:/etc/wireguard/wg0.conf:ro
+   ```
 
-    [Peer]
-    PublicKey = <публичный ключ сервера>
-    Endpoint = vpn.example.com:51820
-    AllowedIPs = 0.0.0.0/0
-    PersistentKeepalive = 25
-```
+2. Переменная `WG_CONFIG` (полный текст `.conf`, удобно через `environment` в docker-compose с блочным скаляром `|`)
 
-2. смонтируйте готовый файл: `- ./wg0.conf:/etc/wireguard/wg0.conf:ro` — точка монтирования
+	```yaml
+	environment:
+	  WG_CONFIG: |
+	    [Interface]
+	    PrivateKey = <ваш приватный ключ>
+	    Address = 10.0.0.2/32
+	    MTU = 1280
+	
+	    [Peer]
+	    PublicKey = <публичный ключ сервера>
+	    Endpoint = vpn.example.com:51820
+	    AllowedIPs = 0.0.0.0/0
+	    PersistentKeepalive = 25
+	```
+
+3. смонтируйте готовый файл: `- ./wg0.conf:/etc/wireguard/wg0.conf:ro` — точка монтирования
    обрабатывается автоматически, `WG_CONFIG` при этом не нужен.
 
 Поля `Address` и `MTU` применяются через `ip`; остальное — через `wg setconf`.

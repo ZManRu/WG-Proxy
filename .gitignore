@@ -1,3 +1,4 @@
 .env
+wg0.conf
 build.log
 *.tar.gz
